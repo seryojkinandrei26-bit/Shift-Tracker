@@ -1,0 +1,2718 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Alberta Shift &amp; Banked Hours (8/44)</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #273549;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding-bottom: 84px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    header .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: #0284c7;
+      color: #fff;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    @media (max-width: 560px) {
+      .grid-3 { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .metric {
+      font-size: 1.45rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .metric-sm {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .green { color: var(--accent-2); }
+    .blue { color: var(--accent); }
+    .amber { color: var(--warn); }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      color: var(--text);
+      background: var(--card-2);
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: #0284c7; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-warn { background: #d97706; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .between { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .progress-wrap {
+      background: rgba(15, 23, 42, 0.7);
+      border-radius: 999px;
+      height: 10px;
+      overflow: hidden;
+      margin: 8px 0;
+      border: 1px solid var(--border);
+    }
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #0284c7, #22c55e);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+    .topup-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .punch-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 12px;
+    }
+    .punch-active-badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.2);
+      color: #4ade80;
+    }
+    .tabs {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 25;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 4px;
+      border-radius: 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.12);
+    }
+    .section { display: none; }
+    .section.active { display: block; }
+    label { display: block; font-size: 0.8rem; color: var(--muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.92rem;
+    }
+    textarea { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.76rem; min-height: 150px; }
+    .field { margin-bottom: 10px; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .chip {
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .chip.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .preview-box {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.85rem;
+      margin: 10px 0;
+    }
+    .allowance-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 0.83rem;
+      margin-bottom: 10px;
+    }
+    .shift-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .shift-item:last-child { border-bottom: none; }
+    .day-row {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-left: 6px;
+    }
+    .badge-ot { background: rgba(34, 197, 94, 0.18); color: #4ade80; }
+    .badge-br { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+    .badge-custom { background: rgba(245, 158, 11, 0.18); color: #fbbf24; }
+    .period-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 12px;
+      margin-bottom: 8px;
+    }
+    .editor-card {
+      border-color: rgba(56, 189, 248, 0.55);
+      background: #17253b;
+    }
+    .toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #16a34a;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 data-i18n="appTitle">Alberta Shift Tracker</h1>
+      <div class="sub" data-i18n="appSub">Alberta Rules • Пейролл Вс–Сб • Банк 1:1 (6 мес.)</div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn active" id="btn-lang-ru" onclick="setLanguage('ru')">RU</button>
+        <button type="button" class="lang-btn" id="btn-lang-en" onclick="setLanguage('en')">EN</button>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openNewShiftForm()" data-i18n="addShiftBtn">+ Смена</button>
+    </div>
+  </header>
+
+  <div id="toast" class="toast">Сохранено</div>
+
+  <div class="container">
+    <!-- TAB 1: DASHBOARD -->
+    <section id="tab-home" class="section active">
+      <div class="card">
+        <div class="between">
+          <div class="card-title" data-i18n="bankTitle">Банк отгулов (1:1 Time Off in Lieu)</div>
+          <span class="badge badge-ot">1:1</span>
+        </div>
+        <div class="row between" style="align-items: flex-end; margin-top: 4px;">
+          <div>
+            <div class="metric green" id="banked-balance-hm">0 ч 00 мин</div>
+            <div class="metric-sm" id="banked-days-eq">≈ 0.00 полных дней (по 8ч)</div>
+          </div>
+          <button class="btn btn-warn btn-sm" onclick="openBankUseModal()" data-i18n="useBankBtn">Списать отгул / Потратить</button>
+        </div>
+        <div class="grid-2" style="margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);">
+          <div>
+            <div class="metric-sm" data-i18n="bankEarnedLabel">Всего начислено OT</div>
+            <div style="font-weight: 700;" id="banked-earned-hm">0 ч 00 мин</div>
+          </div>
+          <div>
+            <div class="metric-sm" data-i18n="bankUsedLabel">Уже списано (отгулы / добивки)</div>
+            <div style="font-weight: 700;" id="banked-used-hm">0 ч 00 мин</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <div class="card-title" id="biweekly-card-title">Текущий 2-недельный пейролл (цель 80ч)</div>
+          <span class="metric-sm" id="biweekly-range-label"></span>
+        </div>
+        <div class="between" style="margin-top: 4px;">
+          <div>
+            <div class="metric blue" id="biweekly-effective-hm">0 ч 00 мин</div>
+            <div class="metric-sm" id="biweekly-detail-hm">Отработано: 0:00 • Из банка: 0:00</div>
+          </div>
+          <div style="text-align: right;">
+            <div class="metric-sm" id="biweekly-shortfall-label">Осталось до 80ч</div>
+            <div style="font-weight: 700;" id="biweekly-shortfall-hm">80 ч 00 мин</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar" id="biweekly-progress"></div>
+        </div>
+        <div id="topup-current-container"></div>
+      </div>
+
+      <div class="card">
+        <div class="between">
+          <div class="card-title" data-i18n="sixmTitle">Сводка за 6 месяцев (180 дней)</div>
+          <span class="metric-sm" id="sixm-count-label">58 смен в базе</span>
+        </div>
+        <div class="grid-3" style="margin-top: 6px;">
+          <div>
+            <div class="metric-sm" data-i18n="totalWorkedLabel">Всего отработано</div>
+            <div style="font-size: 1.15rem; font-weight: 700;" id="sixm-total-hm">0 ч 00 мин</div>
+          </div>
+          <div>
+            <div class="metric-sm" data-i18n="regularLabel">Обычные (Regular)</div>
+            <div style="font-size: 1.15rem; font-weight: 700;" id="sixm-reg-hm">0 ч 00 мин</div>
+          </div>
+          <div>
+            <div class="metric-sm" data-i18n="bankedOtLabel">Овертайм в банк (OT)</div>
+            <div style="font-size: 1.15rem; font-weight: 700;" class="green" id="sixm-ot-hm">0 ч 00 мин</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="bank-use-panel" class="card" style="display:none; border-color: rgba(245, 158, 11, 0.5);">
+        <div class="between">
+          <div class="card-title amber" data-i18n="usePanelTitle">Списание из банка отгулов</div>
+          <button class="btn btn-sm" onclick="closeBankUseModal()">✕</button>
+        </div>
+        <div class="field">
+          <label data-i18n="useTargetLabel">Куда применить часы</label>
+          <select id="bank-use-target" onchange="updateBankUsePreset()">
+            <option value="topup_period" data-i18n="targetTopup">Добить выбранный 2-недельный пейролл до цели</option>
+            <option value="day_off" data-i18n="targetDayOff">Взять отгул (Time Off in Lieu)</option>
+          </select>
+        </div>
+        <div class="field" id="bank-period-select-wrap">
+          <label data-i18n="selectPeriodLabel">Выбери 2-недельный период с недобором</label>
+          <select id="bank-period-select" onchange="onBankPeriodChange()"></select>
+        </div>
+        <div class="field">
+          <label data-i18n="hoursToUseLabel">Количество часов для списания</label>
+          <input type="number" id="bank-use-hours" step="0.25" min="0.25" data-i18n-placeholder="hoursPlaceholder" placeholder="Например, 6.0" />
+          <div class="chip-group">
+            <button type="button" class="chip" onclick="setBankUseHours(4)" data-i18n="chipHalfDay">4ч (полдня)</button>
+            <button type="button" class="chip" onclick="setBankUseHours(8)" data-i18n="chipFullDay">8ч (полный день)</button>
+            <button type="button" class="chip" id="btn-fill-shortfall" onclick="fillSelectedShortfall()" data-i18n="chipFillShortfall">Добить недобор</button>
+          </div>
+        </div>
+        <div class="field">
+          <label data-i18n="noteLabel">Комментарий / дата</label>
+          <input type="text" id="bank-use-note" data-i18n-placeholder="useNotePlaceholder" placeholder="Например: отгул или добивка пейролла" />
+        </div>
+        <button class="btn btn-warn" style="width:100%" onclick="applyBankUsage()" data-i18n="applyUseBtn">Списать часы из банка</button>
+      </div>
+
+      <div class="card" id="bank-history-card" style="display:none;">
+        <div class="card-title" data-i18n="historyTitle">История списаний из банка</div>
+        <div id="bank-history-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: ADD / EDIT SHIFT + LIVE PUNCH IN / PUNCH OUT + BREAK ALLOWANCE -->
+    <section id="tab-add" class="section">
+      <div class="card">
+        <div class="punch-box" id="live-punch-box">
+          <div class="between" style="margin-bottom:6px;">
+            <div>
+              <div class="card-title blue" style="margin-bottom:2px;" data-i18n="punchTitle">Отметка смены для себя (Старт / Финиш)</div>
+              <div class="metric-sm" id="punch-status-text">Смена не начата</div>
+            </div>
+            <span id="punch-badge" style="display:none;" class="punch-active-badge">LIVE</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn btn-success btn-sm" id="btn-punch-start" onclick="punchStartShift()" data-i18n="punchStartBtn">Старт смены</button>
+            <button type="button" class="btn btn-danger btn-sm" id="btn-punch-finish" onclick="punchFinishShift()" disabled data-i18n="punchFinishBtn">Финиш смены</button>
+            <button type="button" class="btn btn-sm" id="btn-punch-cancel" onclick="punchCancelShift()" style="display:none;" data-i18n="cancelBtn">Отменить</button>
+          </div>
+        </div>
+
+        <div class="between" style="margin-bottom: 8px;">
+          <div class="card-title" id="shift-form-title" data-i18n="addCardTitle">Добавить смену</div>
+          <button type="button" class="btn btn-sm" id="btn-cancel-shift-edit" style="display:none;" onclick="cancelShiftEdit()" data-i18n="cancelBtn">Отменить</button>
+        </div>
+        <input type="hidden" id="editing-shift-id" value="" />
+
+        <div class="field">
+          <label data-i18n="dateLabel">Дата</label>
+          <input type="date" id="shift-date" onchange="recalcShiftPreview()" />
+        </div>
+
+        <div class="grid-3">
+          <div class="field">
+            <label data-i18n="startLabel">Начало смены</label>
+            <input type="time" id="shift-start" value="06:50" onchange="onTimeChangedAutoBreak()" />
+          </div>
+          <div class="field">
+            <label data-i18n="endLabel">Конец смены</label>
+            <input type="time" id="shift-end" value="15:20" onchange="onTimeChangedAutoBreak()" />
+          </div>
+          <div class="field">
+            <label data-i18n="breakLabel">Перерыв (Break, мин)</label>
+            <input type="number" id="shift-break" min="0" step="5" value="30" oninput="onManualBreakInput()" />
+          </div>
+        </div>
+
+        <div class="allowance-box" id="break-allowance-box"></div>
+
+        <div class="chip-group" style="margin-bottom:10px;">
+          <button type="button" class="chip" data-mode="alberta" onclick="applySmartBreakRule()" data-i18n="autoBreakBtn">По стандарту Альберты</button>
+          <button type="button" class="chip" data-mode="noUnder5" onclick="applyNoBreakUnder5()" data-i18n="noUnder5Btn">До 5ч без обеда</button>
+          <button type="button" class="chip" data-br="0" onclick="pickBreak(0)" data-i18n="br0">0 мин</button>
+          <button type="button" class="chip" data-br="30" onclick="pickBreak(30)" data-i18n="br30">30 мин (5–10ч)</button>
+          <button type="button" class="chip" data-br="60" onclick="pickBreak(60)" data-i18n="br60">60 мин (10ч+)</button>
+        </div>
+
+        <div class="field">
+          <label data-i18n="shiftNoteLabel">Заметка (опционально)</label>
+          <input type="text" id="shift-note" data-i18n-placeholder="shiftNotePlaceholder" placeholder="Склад / доставка / объект" />
+        </div>
+
+        <div class="preview-box" id="shift-preview"></div>
+
+        <button class="btn btn-primary" style="width:100%" id="btn-save-shift" onclick="saveShift()" data-i18n="saveShiftBtn">Сохранить смену</button>
+      </div>
+    </section>
+
+    <!-- TAB 3: PERIODS & DAY-BY-DAY EDITOR -->
+    <section id="tab-periods" class="section">
+      <div class="card" id="period-editor-panel" style="display:none;">
+        <div class="card editor-card" style="margin-bottom:0;">
+          <div class="between" style="margin-bottom: 8px;">
+            <div class="card-title blue" data-i18n="editPeriodTitle">Редактирование 2-недельного пейролла</div>
+            <button type="button" class="btn btn-sm" onclick="closePeriodEditor()">✕</button>
+          </div>
+          <input type="hidden" id="edit-period-pidx" value="" />
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="periodStartLabel">Начало периода (Вс)</label>
+              <input type="date" id="edit-period-start" onchange="onPeriodStartChange()" />
+            </div>
+            <div class="field">
+              <label data-i18n="periodEndLabel">Конец периода (Сб, 14 дней)</label>
+              <input type="date" id="edit-period-end" readonly />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label data-i18n="periodTargetLabel">Целевые часы периода</label>
+              <input type="number" id="edit-period-target" step="0.5" min="0" />
+            </div>
+            <div class="field">
+              <label data-i18n="periodBankTopupLabel">Часов из банка в этот период</label>
+              <input type="number" id="edit-period-bank" step="0.25" min="0" />
+            </div>
+          </div>
+          <div class="metric-sm" id="edit-period-bank-hint" style="margin-bottom:10px;"></div>
+
+          <div class="row" style="margin-bottom:12px;">
+            <button type="button" class="btn btn-success btn-sm" onclick="savePeriodEdit()" data-i18n="savePeriodBtn">Сохранить пейролл</button>
+            <button type="button" class="btn btn-primary btn-sm" onclick="recalcPeriodUnder5NoBreak()" data-i18n="recalcUnder5NoBreakBtn">Рассчитать перерывы до 5ч как без обеда</button>
+            <button type="button" class="btn btn-sm" onclick="recalcPeriodByAlbertaLaw()" data-i18n="recalcPeriodAlbertaBtn">Пересчитать период по Альберте</button>
+            <button type="button" class="btn btn-sm" onclick="resetPeriodOverride()" data-i18n="resetPeriodBtn">Сбросить правки периода</button>
+          </div>
+
+          <div class="card-title" style="margin-top:6px;" data-i18n="periodDaysSectionTitle">Смены и перерывы по дням в этом периоде</div>
+          <div id="period-days-editor-list"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom: 8px;">
+          <div class="card-title" data-i18n="periodsCardTitle">2-недельные пейроллы (Вс–Сб)</div>
+          <span class="metric-sm" id="periods-hint-label"></span>
+        </div>
+        <div id="biweekly-periods-list"></div>
+      </div>
+
+      <div class="card">
+        <div class="between" style="margin-bottom: 8px;">
+          <div class="card-title"><span data-i18n="allShiftsTitle">Все смены</span> (<span id="shifts-count-label">0</span>)</div>
+          <span class="metric-sm" data-i18n="newestFirst">Сначала новые</span>
+        </div>
+        <div id="shifts-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: BACKUP / DATA -->
+    <section id="tab-data" class="section">
+      <div class="card">
+        <div class="card-title" data-i18n="dataCardTitle">JSON Бэкап и настройки пейролла</div>
+        <div class="grid-2">
+          <div class="field">
+            <label data-i18n="anchorLabel">Старт 2-недельного цикла (Anchor, Вс)</label>
+            <input type="date" id="cfg-anchor" onchange="updateAnchor()" />
+          </div>
+          <div class="field">
+            <label data-i18n="defaultTargetLabel">Базовая цель за 2 недели (ч)</label>
+            <input type="number" id="cfg-target" step="1" min="1" onchange="updateDefaultTarget()" />
+          </div>
+        </div>
+        <div class="row" style="margin-bottom: 12px;">
+          <button class="btn btn-success btn-sm" onclick="downloadJsonFile()" data-i18n="downloadJsonBtn">Скачать .JSON файл</button>
+          <button class="btn btn-sm" onclick="copyJsonText()" data-i18n="copyJsonBtn">Копировать JSON</button>
+          <button class="btn btn-primary btn-sm" onclick="importJsonText()" data-i18n="importJsonBtn">Загрузить JSON из поля</button>
+        </div>
+        <div class="field">
+          <label data-i18n="jsonBoxLabel">JSON данные (все смены + списания + настройки периодов)</label>
+          <textarea id="json-box"></textarea>
+        </div>
+        <button class="btn btn-danger btn-sm" onclick="resetToInitial58()" data-i18n="reset58Btn">Сбросить к исходным 58 сменам</button>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="home" onclick="switchTab('home')">
+      <span data-i18n="tabHome">Обзор</span>
+    </button>
+    <button class="tab-btn" data-tab="add" onclick="switchTab('add')">
+      <span data-i18n="tabAdd">+ Смена</span>
+    </button>
+    <button class="tab-btn" data-tab="periods" onclick="switchTab('periods')">
+      <span data-i18n="tabPeriods">Периоды</span>
+    </button>
+    <button class="tab-btn" data-tab="data" onclick="switchTab('data')">
+      <span data-i18n="tabData">JSON / Данные</span>
+    </button>
+  </nav>
+
+  <script id="initial-backup-json" type="application/json">
+{
+  "version": 1,
+  "province": "AB",
+  "overtimeRule": "8/44",
+  "bankedRatio": "1:1",
+  "bankedRetentionMonths": 6,
+  "shifts": [
+    {
+      "id": "shift-001",
+      "date": "2026-09-30",
+      "startTime": "09:29",
+      "endTime": "15:51",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 352,
+      "regularMinutes": 352,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-002",
+      "date": "2026-10-01",
+      "startTime": "07:00",
+      "endTime": "15:30",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 480,
+      "regularMinutes": 480,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-003",
+      "date": "2026-10-02",
+      "startTime": "07:11",
+      "endTime": "14:01",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 380,
+      "regularMinutes": 380,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-004",
+      "date": "2026-10-03",
+      "startTime": "06:47",
+      "endTime": "09:03",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 136,
+      "regularMinutes": 136,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-005",
+      "date": "2026-10-05",
+      "startTime": "06:51",
+      "endTime": "14:20",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 419,
+      "regularMinutes": 419,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-006",
+      "date": "2026-10-06",
+      "startTime": "06:43",
+      "endTime": "15:21",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 488,
+      "regularMinutes": 480,
+      "overtimeMinutes": 8,
+      "bankedMinutes": 8,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-007",
+      "date": "2026-10-07",
+      "startTime": "06:47",
+      "endTime": "15:33",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 496,
+      "regularMinutes": 480,
+      "overtimeMinutes": 16,
+      "bankedMinutes": 16,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-008",
+      "date": "2026-10-08",
+      "startTime": "06:57",
+      "endTime": "15:53",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 506,
+      "regularMinutes": 480,
+      "overtimeMinutes": 26,
+      "bankedMinutes": 26,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-009",
+      "date": "2026-10-09",
+      "startTime": "06:52",
+      "endTime": "15:27",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 485,
+      "regularMinutes": 480,
+      "overtimeMinutes": 5,
+      "bankedMinutes": 5,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-010",
+      "date": "2026-10-10",
+      "startTime": "06:59",
+      "endTime": "08:35",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 96,
+      "regularMinutes": 96,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-011",
+      "date": "2026-10-12",
+      "startTime": "00:00",
+      "endTime": "08:00",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 450,
+      "regularMinutes": 450,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-012",
+      "date": "2026-10-13",
+      "startTime": "06:53",
+      "endTime": "17:17",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 564,
+      "regularMinutes": 480,
+      "overtimeMinutes": 84,
+      "bankedMinutes": 84,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-013",
+      "date": "2026-10-14",
+      "startTime": "06:55",
+      "endTime": "19:33",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 698,
+      "regularMinutes": 480,
+      "overtimeMinutes": 218,
+      "bankedMinutes": 218,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-014",
+      "date": "2026-10-15",
+      "startTime": "06:56",
+      "endTime": "15:49",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 503,
+      "regularMinutes": 480,
+      "overtimeMinutes": 23,
+      "bankedMinutes": 23,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-015",
+      "date": "2026-10-16",
+      "startTime": "07:00",
+      "endTime": "11:06",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 246,
+      "regularMinutes": 246,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-016",
+      "date": "2026-10-17",
+      "startTime": "06:57",
+      "endTime": "09:09",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 132,
+      "regularMinutes": 132,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-017",
+      "date": "2026-10-19",
+      "startTime": "06:55",
+      "endTime": "15:14",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 469,
+      "regularMinutes": 469,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-018",
+      "date": "2026-10-20",
+      "startTime": "06:55",
+      "endTime": "15:47",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 502,
+      "regularMinutes": 480,
+      "overtimeMinutes": 22,
+      "bankedMinutes": 22,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-019",
+      "date": "2026-10-21",
+      "startTime": "06:59",
+      "endTime": "19:59",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 720,
+      "regularMinutes": 480,
+      "overtimeMinutes": 240,
+      "bankedMinutes": 240,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-020",
+      "date": "2026-10-22",
+      "startTime": "06:52",
+      "endTime": "12:50",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 328,
+      "regularMinutes": 328,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-021",
+      "date": "2026-10-23",
+      "startTime": "06:54",
+      "endTime": "16:46",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 562,
+      "regularMinutes": 480,
+      "overtimeMinutes": 82,
+      "bankedMinutes": 82,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-022",
+      "date": "2026-10-24",
+      "startTime": "06:56",
+      "endTime": "09:21",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 145,
+      "regularMinutes": 145,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-023",
+      "date": "2026-10-26",
+      "startTime": "06:54",
+      "endTime": "19:58",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 724,
+      "regularMinutes": 480,
+      "overtimeMinutes": 244,
+      "bankedMinutes": 244,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-024",
+      "date": "2026-10-27",
+      "startTime": "06:50",
+      "endTime": "16:21",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 541,
+      "regularMinutes": 480,
+      "overtimeMinutes": 61,
+      "bankedMinutes": 61,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-025",
+      "date": "2026-10-28",
+      "startTime": "06:58",
+      "endTime": "10:17",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 199,
+      "regularMinutes": 199,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-026",
+      "date": "2026-10-29",
+      "startTime": "07:01",
+      "endTime": "17:16",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 555,
+      "regularMinutes": 480,
+      "overtimeMinutes": 75,
+      "bankedMinutes": 75,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-027",
+      "date": "2026-10-30",
+      "startTime": "06:59",
+      "endTime": "11:04",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 245,
+      "regularMinutes": 245,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-028",
+      "date": "2026-10-31",
+      "startTime": "06:56",
+      "endTime": "09:07",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 131,
+      "regularMinutes": 131,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-029",
+      "date": "2026-11-02",
+      "startTime": "06:56",
+      "endTime": "17:29",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 573,
+      "regularMinutes": 480,
+      "overtimeMinutes": 93,
+      "bankedMinutes": 93,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-030",
+      "date": "2026-11-03",
+      "startTime": "06:55",
+      "endTime": "19:12",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 677,
+      "regularMinutes": 480,
+      "overtimeMinutes": 197,
+      "bankedMinutes": 197,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-031",
+      "date": "2026-11-04",
+      "startTime": "06:58",
+      "endTime": "10:59",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 241,
+      "regularMinutes": 241,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-032",
+      "date": "2026-11-05",
+      "startTime": "06:58",
+      "endTime": "10:11",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 193,
+      "regularMinutes": 193,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-033",
+      "date": "2026-11-06",
+      "startTime": "07:01",
+      "endTime": "12:01",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 270,
+      "regularMinutes": 270,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-034",
+      "date": "2026-11-07",
+      "startTime": "06:54",
+      "endTime": "09:30",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 156,
+      "regularMinutes": 156,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-035",
+      "date": "2026-11-09",
+      "startTime": "06:59",
+      "endTime": "12:00",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 271,
+      "regularMinutes": 271,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-036",
+      "date": "2026-11-10",
+      "startTime": "06:47",
+      "endTime": "16:31",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 554,
+      "regularMinutes": 480,
+      "overtimeMinutes": 74,
+      "bankedMinutes": 74,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-037",
+      "date": "2026-11-11",
+      "startTime": "00:00",
+      "endTime": "08:00",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 450,
+      "regularMinutes": 450,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-038",
+      "date": "2026-11-12",
+      "startTime": "06:49",
+      "endTime": "16:42",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 563,
+      "regularMinutes": 480,
+      "overtimeMinutes": 83,
+      "bankedMinutes": 83,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-039",
+      "date": "2026-11-13",
+      "startTime": "06:47",
+      "endTime": "14:37",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 440,
+      "regularMinutes": 440,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-040",
+      "date": "2026-11-16",
+      "startTime": "06:56",
+      "endTime": "18:59",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 663,
+      "regularMinutes": 480,
+      "overtimeMinutes": 183,
+      "bankedMinutes": 183,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-041",
+      "date": "2026-11-17",
+      "startTime": "07:16",
+      "endTime": "17:08",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 562,
+      "regularMinutes": 480,
+      "overtimeMinutes": 82,
+      "bankedMinutes": 82,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-042",
+      "date": "2026-11-18",
+      "startTime": "06:56",
+      "endTime": "14:21",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 415,
+      "regularMinutes": 415,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-043",
+      "date": "2026-11-19",
+      "startTime": "06:51",
+      "endTime": "20:32",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 761,
+      "regularMinutes": 480,
+      "overtimeMinutes": 281,
+      "bankedMinutes": 281,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-044",
+      "date": "2026-11-20",
+      "startTime": "06:55",
+      "endTime": "11:33",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 278,
+      "regularMinutes": 278,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-045",
+      "date": "2026-11-23",
+      "startTime": "07:01",
+      "endTime": "15:22",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 471,
+      "regularMinutes": 471,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-046",
+      "date": "2026-11-24",
+      "startTime": "06:57",
+      "endTime": "21:14",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 797,
+      "regularMinutes": 480,
+      "overtimeMinutes": 317,
+      "bankedMinutes": 317,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-047",
+      "date": "2026-11-25",
+      "startTime": "06:57",
+      "endTime": "17:18",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 561,
+      "regularMinutes": 480,
+      "overtimeMinutes": 81,
+      "bankedMinutes": 81,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-048",
+      "date": "2026-11-26",
+      "startTime": "06:54",
+      "endTime": "10:05",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 191,
+      "regularMinutes": 191,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-049",
+      "date": "2026-11-27",
+      "startTime": "07:19",
+      "endTime": "14:01",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 372,
+      "regularMinutes": 372,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-050",
+      "date": "2026-11-28",
+      "startTime": "06:46",
+      "endTime": "08:58",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 132,
+      "regularMinutes": 132,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-051",
+      "date": "2026-11-30",
+      "startTime": "06:59",
+      "endTime": "18:44",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 645,
+      "regularMinutes": 480,
+      "overtimeMinutes": 165,
+      "bankedMinutes": 165,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-052",
+      "date": "2026-12-01",
+      "startTime": "06:50",
+      "endTime": "15:17",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 477,
+      "regularMinutes": 477,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-053",
+      "date": "2026-12-02",
+      "startTime": "06:50",
+      "endTime": "15:53",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 513,
+      "regularMinutes": 480,
+      "overtimeMinutes": 33,
+      "bankedMinutes": 33,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-054",
+      "date": "2026-12-03",
+      "startTime": "07:02",
+      "endTime": "19:30",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 688,
+      "regularMinutes": 480,
+      "overtimeMinutes": 208,
+      "bankedMinutes": 208,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-055",
+      "date": "2026-12-04",
+      "startTime": "06:55",
+      "endTime": "17:58",
+      "breakMinutes": 60,
+      "isGeneralHoliday": false,
+      "totalMinutes": 603,
+      "regularMinutes": 480,
+      "overtimeMinutes": 123,
+      "bankedMinutes": 123,
+      "breakMode": "alberta"
+    },
+    {
+      "id": "shift-056",
+      "date": "2026-12-05",
+      "startTime": "06:55",
+      "endTime": "09:00",
+      "breakMinutes": 0,
+      "isGeneralHoliday": false,
+      "totalMinutes": 125,
+      "regularMinutes": 125,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-057",
+      "date": "2026-12-07",
+      "startTime": "06:50",
+      "endTime": "14:30",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 430,
+      "regularMinutes": 430,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    },
+    {
+      "id": "shift-058",
+      "date": "2026-12-08",
+      "startTime": "06:47",
+      "endTime": "13:15",
+      "breakMinutes": 30,
+      "isGeneralHoliday": false,
+      "totalMinutes": 358,
+      "regularMinutes": 358,
+      "overtimeMinutes": 0,
+      "bankedMinutes": 0,
+      "breakMode": "standard30"
+    }
+  ],
+  "bankedUsages": [],
+  "settings": {
+    "payPeriodDays": 14,
+    "targetBiweeklyHours": 80,
+    "payPeriodAnchor": "2026-09-27",
+    "autoBreakRules": [
+      {
+        "minHours": 5,
+        "defaultBreakMinutes": 30
+      },
+      {
+        "minHours": 10,
+        "defaultBreakMinutes": 60
+      }
+    ],
+    "periodOverrides": {}
+  }
+}
+  </script>
+
+  <script>
+    const STORAGE_KEY = "alberta_shift_tracker_v7";
+    const LANG_KEY = "alberta_shift_tracker_lang";
+    let manualBreakOverride = false;
+
+    const I18N = {
+      ru: {
+        appTitle: "Alberta Shift Tracker",
+        appSub: "Alberta Rules • Пейролл Вс–Сб • Банк 1:1 (6 мес.)",
+        addShiftBtn: "+ Смена",
+        bankTitle: "Банк отгулов (1:1 Time Off in Lieu)",
+        useBankBtn: "Списать отгул / Потратить",
+        bankEarnedLabel: "Всего начислено OT",
+        bankUsedLabel: "Уже списано (отгулы / добивки)",
+        biweeklyTitlePrefix: "Текущий 2-недельный пейролл Вс–Сб (цель",
+        shortfallPrefix: "Осталось до",
+        sixmTitle: "Сводка за 6 месяцев (180 дней)",
+        totalWorkedLabel: "Всего отработано",
+        regularLabel: "Обычные (Regular)",
+        bankedOtLabel: "Овертайм в банк (OT)",
+        usePanelTitle: "Списание из банка отгулов",
+        useTargetLabel: "Куда применить часы",
+        targetTopup: "Добить выбранный 2-недельный пейролл до цели",
+        targetDayOff: "Взять отгул (Time Off in Lieu)",
+        selectPeriodLabel: "Выбери 2-недельный период (Вс–Сб) с недобором",
+        hoursToUseLabel: "Количество часов для списания",
+        hoursPlaceholder: "Например, 6.0",
+        chipHalfDay: "4ч (полдня)",
+        chipFullDay: "8ч (полный день)",
+        chipFillShortfall: "Добить недобор",
+        noteLabel: "Комментарий / дата",
+        useNotePlaceholder: "Например: отгул или добивка пейролла",
+        applyUseBtn: "Списать часы из банка",
+        historyTitle: "История списаний из банка",
+        punchTitle: "Отметка смены для себя (Старт / Финиш)",
+        punchNotStarted: "Смена не начата",
+        punchActivePrefix: "Идёт смена с",
+        punchStartBtn: "Старт смены",
+        punchFinishBtn: "Финиш смены",
+        addCardTitle: "Добавить смену",
+        editShiftCardTitle: "Редактировать смену",
+        dateLabel: "Дата",
+        breakLabel: "Перерыв (Break, мин)",
+        autoBreakBtn: "По стандарту Альберты",
+        noUnder5Btn: "До 5ч без обеда",
+        br0: "0 мин",
+        br30: "30 мин (5–10ч)",
+        br60: "60 мин (10ч+)",
+        startLabel: "Начало смены",
+        endLabel: "Конец смены",
+        shiftNoteLabel: "Заметка (опционально)",
+        shiftNotePlaceholder: "Склад / доставка / объект",
+        saveShiftBtn: "Сохранить смену",
+        updateShiftBtn: "Обновить смену",
+        periodsCardTitle: "2-недельные пейроллы (Вс–Сб)",
+        periodsHint: "Цикл Вс–Сб • Нажми «Редактировать»",
+        editPeriodBtn: "Редактировать",
+        editPeriodTitle: "Редактирование 2-недельного пейролла",
+        periodStartLabel: "Начало периода (Вс)",
+        periodEndLabel: "Конец периода (Сб, 14 дней)",
+        periodTargetLabel: "Целевые часы периода",
+        periodBankTopupLabel: "Часов из банка в этот период",
+        savePeriodBtn: "Сохранить пейролл",
+        recalcUnder5NoBreakBtn: "Рассчитать перерывы до 5ч как без обеда",
+        recalcPeriodAlbertaBtn: "Пересчитать период по Альберте",
+        resetPeriodBtn: "Сбросить правки периода",
+        periodDaysSectionTitle: "Смены и перерывы по дням в этом периоде",
+        noShiftsInPeriod: "В этом периоде пока нет сохранённых смен.",
+        saveDayBtn: "Сохранить день",
+        albertaDayBtn: "По Альберте",
+        customBadge: "Изменён",
+        allShiftsTitle: "Все смены",
+        newestFirst: "Сначала новые",
+        dataCardTitle: "JSON Бэкап и настройки пейролла",
+        anchorLabel: "Старт 2-недельного цикла (Anchor, Вс)",
+        defaultTargetLabel: "Базовая цель за 2 недели (ч)",
+        downloadJsonBtn: "Скачать .JSON файл",
+        copyJsonBtn: "Копировать JSON",
+        importJsonBtn: "Загрузить JSON из поля",
+        jsonBoxLabel: "JSON данные (все смены + списания + настройки периодов)",
+        reset58Btn: "Сбросить к исходным 58 сменам",
+        tabHome: "Обзор",
+        tabAdd: "+ Смена",
+        tabPeriods: "Периоды",
+        tabData: "JSON / Данные",
+        hAbbr: "ч",
+        mAbbr: "мин",
+        shiftsWord: "смен",
+        approxDays: (d) => `≈ ${d} полных дней (по 8ч)`,
+        biweeklyDetail: (w, b) => `Отработано: ${w} • Из банка: ${b}`,
+        shortfallBanner: (tgt, s) => `Недобор до ${tgt}: ${s}`,
+        canTransferBanner: (c) => `Можно перенести из банка: ${c}`,
+        topupBtn: (h) => `Добить +${h}ч из банка`,
+        topupPeriodBtn: (c) => `Добить этот период (+${c} из банка)`,
+        periodLine: (w, t, e, tgt) => `Отработано: <b>${w}</b> • Из банка: <b>${t}</b> • Итого: <b class="blue">${e}</b> / ${tgt}`,
+        periodOption: (s, e, eff, tgt, sh) => `${s} (Вс) – ${e} (Сб) • ${eff} / ${tgt}, недобор ${sh}`,
+        bankHint: (avail) => `Доступно в банке (с учётом этого периода): <b>${avail}</b>`,
+        allowanceUnder5: (dur) => `Длина смены <b>${dur}</b> (&lt; 5ч): по правилам Alberta Employment Standards перерыв не обязателен — <b>0 мин</b> (без обеда).`,
+        allowance5to10: (dur) => `Длина смены <b>${dur}</b> (5ч – 10ч): по правилам Альберты положено минимум <b>30 мин</b> перерыва (или два по 15 мин по договорённости).`,
+        allowanceOver10: (dur) => `Длина смены <b>${dur}</b> (&ge; 10ч): по правилам Альберты положено минимум <b>60 мин</b> перерыва (два перерыва по 30 мин).`,
+        previewHtml: (raw, br, albMin, net, reg, ot) => `
+          <div>Грязное время: <b>${raw}</b> • Перерыв сейчас: <b>${br} мин</b> • Норма Альберты: <b>${albMin} мин</b></div>
+          <div style="margin-top:4px;">Чистое за день: <b class="blue">${net}</b> • Обычные: <b>${reg}</b> • В банк OT (1:1): <b class="green">${ot}</b></div>
+        `,
+        netTimeLabel: "Чистое время",
+        editBtn: "Изм.",
+        cancelBtn: "Отменить",
+        defaultTopupNote: (c) => `Добивка пейролла (${c})`,
+        defaultUseTopupNote: "Перенос в недобор пейролла",
+        defaultUseDayOffNote: "Взят отгул (1:1)",
+        toastSaved: "Сохранено",
+        toastPunchedIn: (t) => `Смена начата в ${t}`,
+        toastPunchedOut: (t) => `Смена завершена в ${t} — проверь и сохрани`,
+        toastBreakSet: (m) => `Установлен перерыв: ${m} мин`,
+        toastPickDate: "Укажи дату смены",
+        toastBadTime: "Проверь время начала и конца",
+        toastShiftAdded: "Смена добавлена",
+        toastShiftUpdated: "Смена обновлена",
+        toastShiftDeleted: "Смена удалена",
+        toastTransferred: (m) => `Перенесено ${m} из банка`,
+        toastPositiveHours: "Укажи количество часов больше 0",
+        toastNotEnoughBank: "Недостаточно часов в банке",
+        toastUsedFromBank: "Списано из банка",
+        toastUsageCancelled: "Списание отменено",
+        toastPeriodSaved: "Пейролл сохранён",
+        toastRecalcUnder5: (n) => `Смен до 5ч пересчитано без обеда (0 мин): ${n}`,
+        toastRecalcAlberta: (n) => `Пересчитано смен по стандарту Альберты: ${n}`,
+        toastPeriodReset: "Правки периода сброшены",
+        toastDownloaded: "Файл alberta_shifts_backup.json скачан",
+        toastCopied: "JSON скопирован",
+        toastNoShiftsArray: "В JSON нет массива shifts",
+        toastLoadedShifts: (n) => `Загружено смен: ${n}`,
+        toastBadJson: "Ошибка формата JSON",
+        toastAnchorUpdated: "Начало цикла обновлено",
+        toastReset58: "Сброшено к 58 сменам по стандарту Альберты (Вс–Сб с 27.09.2026)"
+      },
+      en: {
+        appTitle: "Alberta Shift Tracker",
+        appSub: "Alberta Rules • Sun–Sat Biweekly • 1:1 Bank (6 mo.)",
+        addShiftBtn: "+ Shift",
+        bankTitle: "Time Off Bank (1:1 Time Off in Lieu)",
+        useBankBtn: "Use Time / Top Up",
+        bankEarnedLabel: "Total OT Earned",
+        bankUsedLabel: "Total Used (Time Off / Top-ups)",
+        biweeklyTitlePrefix: "Current Sun–Sat Pay Period (target",
+        shortfallPrefix: "Shortfall to",
+        sixmTitle: "6-Month Summary (180 days)",
+        totalWorkedLabel: "Total Worked",
+        regularLabel: "Regular Hours",
+        bankedOtLabel: "Banked OT (1:1)",
+        usePanelTitle: "Withdraw from Time Off Bank",
+        useTargetLabel: "How to apply hours",
+        targetTopup: "Top up selected Sun–Sat period to target",
+        targetDayOff: "Take Time Off in Lieu (1:1)",
+        selectPeriodLabel: "Select a Sun–Sat period with shortfall",
+        hoursToUseLabel: "Hours to withdraw",
+        hoursPlaceholder: "e.g. 6.0",
+        chipHalfDay: "4h (half day)",
+        chipFullDay: "8h (full day)",
+        chipFillShortfall: "Fill shortfall",
+        noteLabel: "Note / date",
+        useNotePlaceholder: "e.g. day off or pay period top-up",
+        applyUseBtn: "Withdraw Hours from Bank",
+        historyTitle: "Bank Withdrawal History",
+        punchTitle: "Personal Shift Punch (Start / Finish)",
+        punchNotStarted: "Shift not started",
+        punchActivePrefix: "Shift active since",
+        punchStartBtn: "Start Shift",
+        punchFinishBtn: "Finish Shift",
+        addCardTitle: "Add Shift",
+        editShiftCardTitle: "Edit Shift",
+        dateLabel: "Date",
+        breakLabel: "Break (min)",
+        autoBreakBtn: "Alberta Standard",
+        noUnder5Btn: "Under 5h No Break",
+        br0: "0 min",
+        br30: "30 min (5–10h)",
+        br60: "60 min (10h+)",
+        startLabel: "Start Time",
+        endLabel: "End Time",
+        shiftNoteLabel: "Note (optional)",
+        shiftNotePlaceholder: "Warehouse / delivery / site",
+        saveShiftBtn: "Save Shift",
+        updateShiftBtn: "Update Shift",
+        periodsCardTitle: "Biweekly Pay Periods (Sun–Sat)",
+        periodsHint: "Sun–Sat cycle • Tap Edit",
+        editPeriodBtn: "Edit",
+        editPeriodTitle: "Edit Biweekly Pay Period",
+        periodStartLabel: "Period Start (Sun)",
+        periodEndLabel: "Period End (Sat, 14 days)",
+        periodTargetLabel: "Period Target Hours",
+        periodBankTopupLabel: "Bank Hours Assigned to Period",
+        savePeriodBtn: "Save Pay Period",
+        recalcUnder5NoBreakBtn: "Calculate <5h shifts with no break",
+        recalcPeriodAlbertaBtn: "Recalculate period by Alberta rule",
+        resetPeriodBtn: "Reset Period Overrides",
+        periodDaysSectionTitle: "Daily Shifts & Breaks in This Period",
+        noShiftsInPeriod: "No shifts recorded in this period yet.",
+        saveDayBtn: "Save Day",
+        albertaDayBtn: "Alberta Rule",
+        customBadge: "Edited",
+        allShiftsTitle: "All Shifts",
+        newestFirst: "Newest first",
+        dataCardTitle: "JSON Backup & Pay Period Settings",
+        anchorLabel: "Biweekly Cycle Start (Anchor, Sun)",
+        defaultTargetLabel: "Default Biweekly Target (h)",
+        downloadJsonBtn: "Download .JSON File",
+        copyJsonBtn: "Copy JSON",
+        importJsonBtn: "Load JSON from Box",
+        jsonBoxLabel: "JSON Data (all shifts + withdrawals + period settings)",
+        reset58Btn: "Reset to Initial 58 Shifts",
+        tabHome: "Overview",
+        tabAdd: "+ Shift",
+        tabPeriods: "Periods",
+        tabData: "JSON / Data",
+        hAbbr: "h",
+        mAbbr: "m",
+        shiftsWord: "shifts",
+        approxDays: (d) => `≈ ${d} full days (at 8h)`,
+        biweeklyDetail: (w, b) => `Worked: ${w} • From bank: ${b}`,
+        shortfallBanner: (tgt, s) => `Shortfall to ${tgt}: ${s}`,
+        canTransferBanner: (c) => `Available from bank: ${c}`,
+        topupBtn: (h) => `Top up +${h}h from bank`,
+        topupPeriodBtn: (c) => `Top up period (+${c} from bank)`,
+        periodLine: (w, t, e, tgt) => `Worked: <b>${w}</b> • Bank top-up: <b>${t}</b> • Total: <b class="blue">${e}</b> / ${tgt}`,
+        periodOption: (s, e, eff, tgt, sh) => `${s} (Sun) – ${e} (Sat) • ${eff} / ${tgt}, shortfall ${sh}`,
+        bankHint: (avail) => `Available in bank (excluding this period): <b>${avail}</b>`,
+        allowanceUnder5: (dur) => `Shift length <b>${dur}</b> (&lt; 5h): Alberta Employment Standards requires no break — <b>0 min</b> (no break).`,
+        allowance5to10: (dur) => `Shift length <b>${dur}</b> (5h – 10h): Alberta rule requires at least <b>30 min</b> break (or two 15-min breaks by agreement).`,
+        allowanceOver10: (dur) => `Shift length <b>${dur}</b> (&ge; 10h): Alberta rule requires at least <b>60 min</b> break (two 30-min breaks).`,
+        previewHtml: (raw, br, albMin, net, reg, ot) => `
+          <div>Gross time: <b>${raw}</b> • Break now: <b>${br} min</b> • Alberta norm: <b>${albMin} min</b></div>
+          <div style="margin-top:4px;">Net shift: <b class="blue">${net}</b> • Regular: <b>${reg}</b> • Banked OT (1:1): <b class="green">${ot}</b></div>
+        `,
+        netTimeLabel: "Net time",
+        editBtn: "Edit",
+        cancelBtn: "Cancel",
+        defaultTopupNote: (c) => `Pay period top-up (${c})`,
+        defaultUseTopupNote: "Pay period shortfall top-up",
+        defaultUseDayOffNote: "Time off in lieu (1:1)",
+        toastSaved: "Saved",
+        toastPunchedIn: (t) => `Shift started at ${t}`,
+        toastPunchedOut: (t) => `Shift finished at ${t} — review and save`,
+        toastBreakSet: (m) => `Break set to ${m} min`,
+        toastPickDate: "Please select a shift date",
+        toastBadTime: "Check start and end times",
+        toastShiftAdded: "Shift added",
+        toastShiftUpdated: "Shift updated",
+        toastShiftDeleted: "Shift deleted",
+        toastTransferred: (m) => `Transferred ${m} from bank`,
+        toastPositiveHours: "Enter hours greater than 0",
+        toastNotEnoughBank: "Not enough hours in bank",
+        toastUsedFromBank: "Withdrawn from bank",
+        toastUsageCancelled: "Withdrawal undone",
+        toastPeriodSaved: "Pay period saved",
+        toastRecalcUnder5: (n) => `Shifts under 5h set to no break (0m): ${n}`,
+        toastRecalcAlberta: (n) => `Recalculated shifts by Alberta standard: ${n}`,
+        toastPeriodReset: "Period overrides reset",
+        toastDownloaded: "Downloaded alberta_shifts_backup.json",
+        toastCopied: "JSON copied",
+        toastNoShiftsArray: "JSON is missing shifts array",
+        toastLoadedShifts: (n) => `Loaded shifts: ${n}`,
+        toastBadJson: "Invalid JSON format",
+        toastAnchorUpdated: "Pay period anchor updated",
+        toastReset58: "Reset to 58 shifts by Alberta standard (Sun–Sat from 2026-09-27)"
+      }
+    };
+
+    function loadLang() {
+      const saved = localStorage.getItem(LANG_KEY);
+      return saved === "en" ? "en" : "ru";
+    }
+
+    let currentLang = loadLang();
+
+    function t(key) {
+      return I18N[currentLang][key] ?? I18N.ru[key] ?? key;
+    }
+
+    function applyStaticTranslations() {
+      document.documentElement.lang = currentLang;
+      document.getElementById("btn-lang-ru").classList.toggle("active", currentLang === "ru");
+      document.getElementById("btn-lang-en").classList.toggle("active", currentLang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const k = el.getAttribute("data-i18n");
+        if (typeof I18N[currentLang][k] === "string") {
+          el.textContent = I18N[currentLang][k];
+        }
+      });
+      document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
+        const k = el.getAttribute("data-i18n-placeholder");
+        if (typeof I18N[currentLang][k] === "string") {
+          el.placeholder = I18N[currentLang][k];
+        }
+      });
+      document.getElementById("periods-hint-label").textContent = t("periodsHint");
+      syncShiftFormModeLabels();
+      renderPunchUI();
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang === "en" ? "en" : "ru";
+      localStorage.setItem(LANG_KEY, currentLang);
+      applyStaticTranslations();
+      recalcShiftPreview();
+      if (document.getElementById("bank-use-panel").style.display === "block") {
+        openBankUseModal();
+      }
+      if (document.getElementById("period-editor-panel").style.display === "block") {
+        const curPIdx = Number(document.getElementById("edit-period-pidx").value);
+        openPeriodEditor(curPIdx);
+      }
+      renderAll();
+    }
+
+    function parseInitialData() {
+      try {
+        const raw = document.getElementById("initial-backup-json").textContent;
+        return JSON.parse(raw);
+      } catch (e) {
+        return { version: 1, shifts: [], bankedUsages: [], activePunch: null, settings: { payPeriodDays: 14, targetBiweeklyHours: 80, payPeriodAnchor: "2026-09-27", periodOverrides: {} } };
+      }
+    }
+
+    function loadState() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        try {
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed.shifts)) {
+            parsed.settings = parsed.settings || {};
+            if (!parsed.settings.periodOverrides) parsed.settings.periodOverrides = {};
+            if (!parsed.settings.targetBiweeklyHours) parsed.settings.targetBiweeklyHours = 80;
+            if (!parsed.settings.payPeriodAnchor) parsed.settings.payPeriodAnchor = "2026-09-27";
+            return parsed;
+          }
+        } catch (e) {}
+      }
+      const init = parseInitialData();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+      return init;
+    }
+
+    let state = loadState();
+
+    function saveState(syncBox = true) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (syncBox) syncJsonTextarea();
+      renderAll();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 1800);
+    }
+
+    function nowLocalDateStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    function nowLocalTimeStr() {
+      const d = new Date();
+      return `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+    }
+
+    function renderPunchUI() {
+      const ap = state.activePunch;
+      const statusEl = document.getElementById("punch-status-text");
+      const badgeEl = document.getElementById("punch-badge");
+      const btnStart = document.getElementById("btn-punch-start");
+      const btnFinish = document.getElementById("btn-punch-finish");
+      const btnCancel = document.getElementById("btn-punch-cancel");
+
+      if (ap && ap.startTime) {
+        statusEl.textContent = `${t("punchActivePrefix")} ${ap.startTime} (${ap.date || ""})`;
+        badgeEl.style.display = "inline-block";
+        btnStart.disabled = true;
+        btnFinish.disabled = false;
+        btnCancel.style.display = "inline-flex";
+      } else {
+        statusEl.textContent = t("punchNotStarted");
+        badgeEl.style.display = "none";
+        btnStart.disabled = false;
+        btnFinish.disabled = true;
+        btnCancel.style.display = "none";
+      }
+    }
+
+    function punchStartShift() {
+      const dateStr = nowLocalDateStr();
+      const timeStr = nowLocalTimeStr();
+      state.activePunch = { date: dateStr, startTime: timeStr };
+      document.getElementById("shift-date").value = dateStr;
+      document.getElementById("shift-start").value = timeStr;
+      saveState(false);
+      renderPunchUI();
+      recalcShiftPreview();
+      showToast(t("toastPunchedIn")(timeStr));
+    }
+
+    function punchFinishShift() {
+      const ap = state.activePunch;
+      if (!ap) return;
+      const endTimeStr = nowLocalTimeStr();
+      document.getElementById("editing-shift-id").value = "";
+      syncShiftFormModeLabels();
+      document.getElementById("shift-date").value = ap.date || nowLocalDateStr();
+      document.getElementById("shift-start").value = ap.startTime;
+      document.getElementById("shift-end").value = endTimeStr;
+
+      const b = calcShiftBreakdown(ap.startTime, endTimeStr, 0);
+      manualBreakOverride = false;
+      document.getElementById("shift-break").value = suggestedBreakMinutesForRaw(b.rawMins);
+
+      state.activePunch = null;
+      saveState(false);
+      renderPunchUI();
+      recalcShiftPreview();
+      showToast(t("toastPunchedOut")(endTimeStr));
+    }
+
+    function punchCancelShift() {
+      state.activePunch = null;
+      saveState(false);
+      renderPunchUI();
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.getElementById("tab-" + name).classList.add("active");
+      document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add("active");
+      if (name === "add") {
+        if (!document.getElementById("shift-date").value) {
+          document.getElementById("shift-date").value = nowLocalDateStr();
+        }
+        renderPunchUI();
+        recalcShiftPreview();
+      }
+      if (name === "data") {
+        syncJsonTextarea();
+        document.getElementById("cfg-anchor").value = state.settings.payPeriodAnchor || "2026-09-27";
+        document.getElementById("cfg-target").value = state.settings.targetBiweeklyHours || 80;
+      }
+    }
+
+    function syncShiftFormModeLabels() {
+      const editId = document.getElementById("editing-shift-id").value;
+      document.getElementById("shift-form-title").textContent = editId ? t("editShiftCardTitle") : t("addCardTitle");
+      document.getElementById("btn-save-shift").textContent = editId ? t("updateShiftBtn") : t("saveShiftBtn");
+      document.getElementById("btn-cancel-shift-edit").style.display = editId ? "inline-flex" : "none";
+    }
+
+    function openNewShiftForm() {
+      document.getElementById("editing-shift-id").value = "";
+      manualBreakOverride = false;
+      document.getElementById("shift-date").value = nowLocalDateStr();
+      document.getElementById("shift-start").value = "06:50";
+      document.getElementById("shift-end").value = "15:20";
+      document.getElementById("shift-break").value = "30";
+      document.getElementById("shift-note").value = "";
+      syncShiftFormModeLabels();
+      switchTab("add");
+    }
+
+    function editShift(id) {
+      const s = state.shifts.find(item => item.id === id);
+      if (!s) return;
+      document.getElementById("editing-shift-id").value = s.id;
+      manualBreakOverride = true;
+      document.getElementById("shift-date").value = s.date;
+      document.getElementById("shift-start").value = s.startTime;
+      document.getElementById("shift-end").value = s.endTime;
+      document.getElementById("shift-break").value = s.breakMinutes || 0;
+      document.getElementById("shift-note").value = s.note || "";
+      syncShiftFormModeLabels();
+      switchTab("add");
+    }
+
+    function cancelShiftEdit() {
+      openNewShiftForm();
+      switchTab("periods");
+    }
+
+    function fmtHM(mins) {
+      const sign = mins < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(mins));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${h} ${t("hAbbr")} ${String(m).padStart(2, "0")} ${t("mAbbr")}`;
+    }
+
+    function fmtColon(mins) {
+      const sign = mins < 0 ? "-" : "";
+      const abs = Math.abs(Math.round(mins));
+      const h = Math.floor(abs / 60);
+      const m = abs % 60;
+      return `${sign}${h}:${String(m).padStart(2, "0")}`;
+    }
+
+    function parseTimeToMins(str) {
+      if (!str || !str.includes(":")) return null;
+      const [h, m] = str.split(":").map(Number);
+      if (Number.isNaN(h) || Number.isNaN(m)) return null;
+      return h * 60 + m;
+    }
+
+    function calcShiftBreakdown(startStr, endStr, breakMins) {
+      const s = parseTimeToMins(startStr);
+      const e = parseTimeToMins(endStr);
+      if (s === null || e === null) {
+        return { rawMins: 0, netMins: 0, regMins: 0, otMins: 0 };
+      }
+      let diff = e - s;
+      if (diff < 0) diff += 1440;
+      const br = Math.max(0, Number(breakMins) || 0);
+      const net = Math.max(0, diff - br);
+      const ot = Math.max(0, net - 480);
+      const reg = net - ot;
+      return { rawMins: diff, netMins: net, regMins: reg, otMins: ot };
+    }
+
+    // Alberta Employment Standards: <5h (300m) = 0m, 5h–<10h (300m–<600m) = 30m, >=10h (600m+) = 60m
+    function suggestedBreakMinutesForRaw(rawMins) {
+      if (rawMins >= 600) return 60;
+      if (rawMins >= 300) return 30;
+      return 0;
+    }
+
+    function onTimeChangedAutoBreak() {
+      const startStr = document.getElementById("shift-start").value;
+      const endStr = document.getElementById("shift-end").value;
+      const b = calcShiftBreakdown(startStr, endStr, 0);
+      if (!manualBreakOverride) {
+        document.getElementById("shift-break").value = suggestedBreakMinutesForRaw(b.rawMins);
+      }
+      recalcShiftPreview();
+    }
+
+    function onManualBreakInput() {
+      manualBreakOverride = true;
+      recalcShiftPreview();
+    }
+
+    function pickBreak(mins) {
+      manualBreakOverride = true;
+      document.getElementById("shift-break").value = mins;
+      recalcShiftPreview();
+    }
+
+    function applyNoBreakUnder5() {
+      manualBreakOverride = true;
+      const startStr = document.getElementById("shift-start").value;
+      const endStr = document.getElementById("shift-end").value;
+      const b = calcShiftBreakdown(startStr, endStr, 0);
+      if (b.rawMins < 300) {
+        document.getElementById("shift-break").value = 0;
+        recalcShiftPreview();
+        showToast(t("toastBreakSet")(0));
+      } else {
+        const sug = suggestedBreakMinutesForRaw(b.rawMins);
+        document.getElementById("shift-break").value = sug;
+        recalcShiftPreview();
+        showToast(t("toastBreakSet")(sug));
+      }
+    }
+
+    function applySmartBreakRule() {
+      manualBreakOverride = true;
+      const startStr = document.getElementById("shift-start").value;
+      const endStr = document.getElementById("shift-end").value;
+      const b = calcShiftBreakdown(startStr, endStr, 0);
+      const sug = suggestedBreakMinutesForRaw(b.rawMins);
+      document.getElementById("shift-break").value = sug;
+      recalcShiftPreview();
+      showToast(t("toastBreakSet")(sug));
+    }
+
+    function recalcShiftPreview() {
+      const startStr = document.getElementById("shift-start").value;
+      const endStr = document.getElementById("shift-end").value;
+      const br = Math.max(0, Number(document.getElementById("shift-break").value) || 0);
+      const res = calcShiftBreakdown(startStr, endStr, br);
+      const albMin = suggestedBreakMinutesForRaw(res.rawMins);
+
+      const allowBox = document.getElementById("break-allowance-box");
+      if (res.rawMins < 300) {
+        allowBox.innerHTML = t("allowanceUnder5")(fmtHM(res.rawMins));
+      } else if (res.rawMins < 600) {
+        allowBox.innerHTML = t("allowance5to10")(fmtHM(res.rawMins));
+      } else {
+        allowBox.innerHTML = t("allowanceOver10")(fmtHM(res.rawMins));
+      }
+
+      document.querySelectorAll(".chip[data-br]").forEach(el => {
+        el.classList.toggle("active", Number(el.dataset.br) === br);
+      });
+      document.querySelectorAll(".chip[data-mode]").forEach(el => {
+        if (el.dataset.mode === "alberta") el.classList.toggle("active", br === albMin);
+        if (el.dataset.mode === "noUnder5") el.classList.toggle("active", res.rawMins < 300 && br === 0);
+      });
+
+      document.getElementById("shift-preview").innerHTML = t("previewHtml")(
+        fmtHM(res.rawMins),
+        br,
+        albMin,
+        fmtHM(res.netMins),
+        fmtColon(res.regMins),
+        fmtColon(res.otMins)
+      );
+    }
+
+    function saveShift() {
+      const dateStr = document.getElementById("shift-date").value;
+      const startStr = document.getElementById("shift-start").value;
+      const endStr = document.getElementById("shift-end").value;
+      const br = Math.max(0, Number(document.getElementById("shift-break").value) || 0);
+      const note = document.getElementById("shift-note").value.trim();
+      const editId = document.getElementById("editing-shift-id").value;
+
+      if (!dateStr) {
+        showToast(t("toastPickDate"));
+        return;
+      }
+      const res = calcShiftBreakdown(startStr, endStr, br);
+      if (res.netMins <= 0) {
+        showToast(t("toastBadTime"));
+        return;
+      }
+
+      if (editId) {
+        const idx = state.shifts.findIndex(s => s.id === editId);
+        if (idx !== -1) {
+          state.shifts[idx] = {
+            ...state.shifts[idx],
+            date: dateStr,
+            startTime: startStr,
+            endTime: endStr,
+            breakMinutes: br,
+            totalMinutes: res.netMins,
+            regularMinutes: res.regMins,
+            overtimeMinutes: res.otMins,
+            bankedMinutes: res.otMins,
+            note: note || undefined
+          };
+        }
+        document.getElementById("editing-shift-id").value = "";
+        manualBreakOverride = false;
+        syncShiftFormModeLabels();
+        saveState(true);
+        showToast(t("toastShiftUpdated"));
+        switchTab("periods");
+        return;
+      }
+
+      const nextNum = state.shifts.length + 1;
+      state.shifts.push({
+        id: `shift-${String(nextNum).padStart(3, "0")}`,
+        date: dateStr,
+        startTime: startStr,
+        endTime: endStr,
+        breakMinutes: br,
+        isGeneralHoliday: false,
+        totalMinutes: res.netMins,
+        regularMinutes: res.regMins,
+        overtimeMinutes: res.otMins,
+        bankedMinutes: res.otMins,
+        note: note || undefined
+      });
+
+      manualBreakOverride = false;
+      document.getElementById("shift-note").value = "";
+      saveState(true);
+      showToast(t("toastShiftAdded"));
+      switchTab("home");
+    }
+
+    function deleteShift(id) {
+      state.shifts = state.shifts.filter(s => s.id !== id);
+      saveState(true);
+      showToast(t("toastShiftDeleted"));
+    }
+
+    function dateToUtcDayIndex(dateStr) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      return Math.floor(Date.UTC(y, m - 1, d) / 86400000);
+    }
+
+    function dayIndexToDateStr(idx) {
+      const dt = new Date(idx * 86400000);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, "0");
+      const d = String(dt.getUTCDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function computeBiweeklyPeriods() {
+      const anchorStr = (state.settings && state.settings.payPeriodAnchor) || "2026-09-27";
+      const anchorIdx = dateToUtcDayIndex(anchorStr);
+      const defaultTargetHours = Number(state.settings && state.settings.targetBiweeklyHours) || 80;
+      const overrides = (state.settings && state.settings.periodOverrides) || {};
+      const usages = state.bankedUsages || [];
+      const periodsMap = new Map();
+
+      for (const s of state.shifts) {
+        const dIdx = dateToUtcDayIndex(s.date);
+        const pIdx = Math.floor((dIdx - anchorIdx) / 14);
+        if (!periodsMap.has(pIdx)) {
+          const ov = overrides[String(pIdx)] || {};
+          const startIdx = ov.startDate ? dateToUtcDayIndex(ov.startDate) : (anchorIdx + pIdx * 14);
+          const endIdx = startIdx + 13;
+          const tHours = ov.targetHours !== undefined ? Number(ov.targetHours) : defaultTargetHours;
+          periodsMap.set(pIdx, {
+            pIdx,
+            key: `P${pIdx + 1}`,
+            startDate: dayIndexToDateStr(startIdx),
+            endDate: dayIndexToDateStr(endIdx),
+            targetHours: tHours,
+            targetMins: Math.round(tHours * 60),
+            hasCustom: Boolean(ov.startDate || ov.targetHours !== undefined),
+            workedMins: 0,
+            regMins: 0,
+            otMins: 0,
+            toppedUpMins: 0,
+            shiftCount: 0,
+            shifts: []
+          });
+        }
+        const p = periodsMap.get(pIdx);
+        const net = Number(s.totalMinutes) || 0;
+        const ot = Math.max(0, net - 480);
+        p.workedMins += net;
+        p.regMins += (net - ot);
+        p.otMins += ot;
+        p.shiftCount += 1;
+        p.shifts.push(s);
+      }
+
+      for (const u of usages) {
+        if (u.periodKey !== null && u.periodKey !== undefined && periodsMap.has(Number(u.periodKey))) {
+          periodsMap.get(Number(u.periodKey)).toppedUpMins += (Number(u.minutes) || 0);
+        }
+      }
+
+      const list = Array.from(periodsMap.values()).sort((a, b) => a.pIdx - b.pIdx);
+      for (const p of list) {
+        p.shifts.sort((a, b) => a.date.localeCompare(b.date));
+        const effective = p.workedMins + p.toppedUpMins;
+        p.effectiveMins = effective;
+        p.shortfallMins = Math.max(0, p.targetMins - effective);
+      }
+      return list;
+    }
+
+    function openPeriodEditor(pIdx) {
+      const periods = computeBiweeklyPeriods();
+      const p = periods.find(item => item.pIdx === Number(pIdx));
+      if (!p) return;
+
+      const otMins = state.shifts.reduce((acc, s) => acc + Math.max(0, (Number(s.totalMinutes) || 0) - 480), 0);
+      const usedMins = (state.bankedUsages || []).reduce((acc, u) => acc + (Number(u.minutes) || 0), 0);
+      const otherUsedMins = Math.max(0, usedMins - p.toppedUpMins);
+      const maxBankForPeriodMins = Math.max(0, otMins - otherUsedMins);
+
+      document.getElementById("edit-period-pidx").value = p.pIdx;
+      document.getElementById("edit-period-start").value = p.startDate;
+      document.getElementById("edit-period-end").value = p.endDate;
+      document.getElementById("edit-period-target").value = p.targetHours;
+      document.getElementById("edit-period-bank").value = Number((p.toppedUpMins / 60).toFixed(2));
+      document.getElementById("edit-period-bank-hint").innerHTML = t("bankHint")(fmtHM(maxBankForPeriodMins));
+
+      renderPeriodDaysEditor(p);
+
+      document.getElementById("period-editor-panel").style.display = "block";
+      document.getElementById("period-editor-panel").scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderPeriodDaysEditor(period) {
+      const wrap = document.getElementById("period-days-editor-list");
+      if (!period.shifts || !period.shifts.length) {
+        wrap.innerHTML = `<div class="metric-sm">${t("noShiftsInPeriod")}</div>`;
+        return;
+      }
+      wrap.innerHTML = period.shifts.map(s => {
+        const net = Number(s.totalMinutes) || 0;
+        const br = Number(s.breakMinutes) || 0;
+        return `
+          <div class="day-row" id="day-row-${s.id}">
+            <div class="between" style="margin-bottom:6px;">
+              <div>
+                <b>${s.date}</b>
+                <span class="metric-sm">(${t("netTimeLabel")}: <b id="day-net-${s.id}">${fmtHM(net)}</b>)</span>
+              </div>
+              <div class="row">
+                <button type="button" class="btn btn-sm" onclick="applyAlbertaToDayRow('${s.id}')">${t("albertaDayBtn")}</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="saveDayRow('${s.id}')">${t("saveDayBtn")}</button>
+              </div>
+            </div>
+            <div class="grid-3">
+              <div>
+                <label>${t("startLabel")}</label>
+                <input type="time" id="day-start-${s.id}" value="${s.startTime}" onchange="previewDayRow('${s.id}')" />
+              </div>
+              <div>
+                <label>${t("endLabel")}</label>
+                <input type="time" id="day-end-${s.id}" value="${s.endTime}" onchange="previewDayRow('${s.id}')" />
+              </div>
+              <div>
+                <label>${t("breakLabel")}</label>
+                <input type="number" id="day-break-${s.id}" min="0" step="5" value="${br}" oninput="previewDayRow('${s.id}')" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function previewDayRow(shiftId) {
+      const startStr = document.getElementById(`day-start-${shiftId}`).value;
+      const endStr = document.getElementById(`day-end-${shiftId}`).value;
+      const br = Math.max(0, Number(document.getElementById(`day-break-${shiftId}`).value) || 0);
+      const res = calcShiftBreakdown(startStr, endStr, br);
+      const el = document.getElementById(`day-net-${shiftId}`);
+      if (el) el.textContent = fmtHM(res.netMins);
+    }
+
+    function applyAlbertaToDayRow(shiftId) {
+      const startStr = document.getElementById(`day-start-${shiftId}`).value;
+      const endStr = document.getElementById(`day-end-${shiftId}`).value;
+      const rawRes = calcShiftBreakdown(startStr, endStr, 0);
+      const albMin = suggestedBreakMinutesForRaw(rawRes.rawMins);
+      document.getElementById(`day-break-${shiftId}`).value = albMin;
+      previewDayRow(shiftId);
+    }
+
+    function saveDayRow(shiftId) {
+      const idx = state.shifts.findIndex(s => s.id === shiftId);
+      if (idx === -1) return;
+      const startStr = document.getElementById(`day-start-${shiftId}`).value;
+      const endStr = document.getElementById(`day-end-${shiftId}`).value;
+      const br = Math.max(0, Number(document.getElementById(`day-break-${shiftId}`).value) || 0);
+      const res = calcShiftBreakdown(startStr, endStr, br);
+      if (res.netMins <= 0) {
+        showToast(t("toastBadTime"));
+        return;
+      }
+      state.shifts[idx] = {
+        ...state.shifts[idx],
+        startTime: startStr,
+        endTime: endStr,
+        breakMinutes: br,
+        totalMinutes: res.netMins,
+        regularMinutes: res.regMins,
+        overtimeMinutes: res.otMins,
+        bankedMinutes: res.otMins
+      };
+      const curPIdx = Number(document.getElementById("edit-period-pidx").value);
+      saveState(true);
+      openPeriodEditor(curPIdx);
+      showToast(t("toastShiftUpdated"));
+    }
+
+    function recalcPeriodUnder5NoBreak() {
+      const pIdx = Number(document.getElementById("edit-period-pidx").value);
+      const periods = computeBiweeklyPeriods();
+      const p = periods.find(item => item.pIdx === pIdx);
+      if (!p) return;
+
+      let count = 0;
+      for (const s of p.shifts) {
+        const rawRes = calcShiftBreakdown(s.startTime, s.endTime, 0);
+        if (rawRes.rawMins < 300) {
+          const idx = state.shifts.findIndex(item => item.id === s.id);
+          if (idx !== -1) {
+            const netRes = calcShiftBreakdown(s.startTime, s.endTime, 0);
+            state.shifts[idx] = {
+              ...state.shifts[idx],
+              breakMinutes: 0,
+              totalMinutes: netRes.netMins,
+              regularMinutes: netRes.regMins,
+              overtimeMinutes: netRes.otMins,
+              bankedMinutes: netRes.otMins
+            };
+            count += 1;
+          }
+        }
+      }
+      saveState(true);
+      openPeriodEditor(pIdx);
+      showToast(t("toastRecalcUnder5")(count));
+    }
+
+    function recalcPeriodByAlbertaLaw() {
+      const pIdx = Number(document.getElementById("edit-period-pidx").value);
+      const periods = computeBiweeklyPeriods();
+      const p = periods.find(item => item.pIdx === pIdx);
+      if (!p) return;
+
+      let count = 0;
+      for (const s of p.shifts) {
+        const rawRes = calcShiftBreakdown(s.startTime, s.endTime, 0);
+        const albMin = suggestedBreakMinutesForRaw(rawRes.rawMins);
+        const idx = state.shifts.findIndex(item => item.id === s.id);
+        if (idx !== -1) {
+          const netRes = calcShiftBreakdown(s.startTime, s.endTime, albMin);
+          state.shifts[idx] = {
+            ...state.shifts[idx],
+            breakMinutes: albMin,
+            totalMinutes: netRes.netMins,
+            regularMinutes: netRes.regMins,
+            overtimeMinutes: netRes.otMins,
+            bankedMinutes: netRes.otMins
+          };
+          count += 1;
+        }
+      }
+      saveState(true);
+      openPeriodEditor(pIdx);
+      showToast(t("toastRecalcAlberta")(count));
+    }
+
+    function closePeriodEditor() {
+      document.getElementById("period-editor-panel").style.display = "none";
+    }
+
+    function onPeriodStartChange() {
+      const startStr = document.getElementById("edit-period-start").value;
+      if (!startStr) return;
+      const endIdx = dateToUtcDayIndex(startStr) + 13;
+      document.getElementById("edit-period-end").value = dayIndexToDateStr(endIdx);
+    }
+
+    function savePeriodEdit() {
+      const pIdx = Number(document.getElementById("edit-period-pidx").value);
+      const startStr = document.getElementById("edit-period-start").value;
+      const targetHours = Math.max(0, Number(document.getElementById("edit-period-target").value) || 0);
+      const bankHours = Math.max(0, Number(document.getElementById("edit-period-bank").value) || 0);
+      const desiredBankMins = Math.round(bankHours * 60);
+
+      const otMins = state.shifts.reduce((acc, s) => acc + Math.max(0, (Number(s.totalMinutes) || 0) - 480), 0);
+      const otherUsages = (state.bankedUsages || []).filter(u => Number(u.periodKey) !== pIdx);
+      const otherUsedMins = otherUsages.reduce((acc, u) => acc + (Number(u.minutes) || 0), 0);
+      const availableForPeriodMins = Math.max(0, otMins - otherUsedMins);
+
+      if (desiredBankMins > availableForPeriodMins) {
+        showToast(t("toastNotEnoughBank"));
+        return;
+      }
+
+      state.settings.periodOverrides = state.settings.periodOverrides || {};
+      state.settings.periodOverrides[String(pIdx)] = {
+        startDate: startStr || undefined,
+        targetHours
+      };
+
+      const filteredUsages = [...otherUsages];
+      if (desiredBankMins > 0) {
+        filteredUsages.push({
+          id: "use-p" + pIdx + "-" + Date.now(),
+          date: nowLocalDateStr(),
+          minutes: desiredBankMins,
+          type: "topup_period",
+          periodKey: pIdx,
+          note: t("defaultTopupNote")(fmtColon(desiredBankMins))
+        });
+      }
+      state.bankedUsages = filteredUsages;
+
+      closePeriodEditor();
+      saveState(true);
+      showToast(t("toastPeriodSaved"));
+    }
+
+    function resetPeriodOverride() {
+      const pIdx = Number(document.getElementById("edit-period-pidx").value);
+      if (state.settings && state.settings.periodOverrides) {
+        delete state.settings.periodOverrides[String(pIdx)];
+      }
+      state.bankedUsages = (state.bankedUsages || []).filter(u => Number(u.periodKey) !== pIdx);
+      closePeriodEditor();
+      saveState(true);
+      showToast(t("toastPeriodReset"));
+    }
+
+    function renderAll() {
+      const totalMins = state.shifts.reduce((acc, s) => acc + (Number(s.totalMinutes) || 0), 0);
+      const otMins = state.shifts.reduce((acc, s) => acc + Math.max(0, (Number(s.totalMinutes) || 0) - 480), 0);
+      const regMins = totalMins - otMins;
+      const usedMins = (state.bankedUsages || []).reduce((acc, u) => acc + (Number(u.minutes) || 0), 0);
+      const balanceMins = Math.max(0, otMins - usedMins);
+
+      document.getElementById("sixm-count-label").textContent = `${state.shifts.length} ${t("shiftsWord")}`;
+      document.getElementById("banked-balance-hm").textContent = fmtHM(balanceMins);
+      document.getElementById("banked-days-eq").textContent = t("approxDays")((balanceMins / 480).toFixed(2));
+      document.getElementById("banked-earned-hm").textContent = fmtHM(otMins);
+      document.getElementById("banked-used-hm").textContent = fmtHM(usedMins);
+
+      document.getElementById("sixm-total-hm").textContent = fmtHM(totalMins);
+      document.getElementById("sixm-reg-hm").textContent = fmtHM(regMins);
+      document.getElementById("sixm-ot-hm").textContent = fmtHM(otMins);
+
+      const defaultTargetH = Number(state.settings && state.settings.targetBiweeklyHours) || 80;
+      const periods = computeBiweeklyPeriods();
+      const curPeriod = periods.length ? periods[periods.length - 1] : {
+        pIdx: 0, startDate: "2026-12-06", endDate: "2026-12-19",
+        targetHours: defaultTargetH, targetMins: defaultTargetH * 60,
+        workedMins: 0, toppedUpMins: 0, effectiveMins: 0, shortfallMins: defaultTargetH * 60
+      };
+
+      const curTargetLabel = `${curPeriod.targetHours}${t("hAbbr")}`;
+      document.getElementById("biweekly-card-title").textContent = `${t("biweeklyTitlePrefix")} ${curTargetLabel})`;
+      document.getElementById("biweekly-shortfall-label").textContent = `${t("shortfallPrefix")} ${curTargetLabel}`;
+      document.getElementById("biweekly-range-label").textContent = `${curPeriod.startDate} – ${curPeriod.endDate}`;
+      document.getElementById("biweekly-effective-hm").textContent = fmtHM(curPeriod.effectiveMins);
+      document.getElementById("biweekly-detail-hm").textContent = t("biweeklyDetail")(fmtColon(curPeriod.workedMins), fmtColon(curPeriod.toppedUpMins));
+      document.getElementById("biweekly-shortfall-hm").textContent = fmtHM(curPeriod.shortfallMins);
+
+      const pct = curPeriod.targetMins > 0 ? Math.min(100, Math.round((curPeriod.effectiveMins / curPeriod.targetMins) * 100)) : 100;
+      document.getElementById("biweekly-progress").style.width = pct + "%";
+
+      const topupContainer = document.getElementById("topup-current-container");
+      if (curPeriod.shortfallMins > 0 && balanceMins > 0) {
+        const canAdd = Math.min(curPeriod.shortfallMins, balanceMins);
+        topupContainer.innerHTML = `
+          <div class="topup-box">
+            <div>
+              <div style="font-weight:700; font-size:0.88rem;" class="green">${t("shortfallBanner")(curTargetLabel, fmtHM(curPeriod.shortfallMins))}</div>
+              <div class="metric-sm">${t("canTransferBanner")(fmtHM(canAdd))}</div>
+            </div>
+            <button class="btn btn-success btn-sm" onclick="quickTopUpPeriod(${curPeriod.pIdx}, ${canAdd})">
+              ${t("topupBtn")((canAdd / 60).toFixed(2))}
+            </button>
+          </div>
+        `;
+      } else {
+        topupContainer.innerHTML = "";
+      }
+
+      renderPeriodsList(periods, balanceMins);
+      renderShiftsList();
+      renderBankHistory();
+    }
+
+    function quickTopUpPeriod(pIdx, mins) {
+      const addMins = Math.max(1, Math.round(mins));
+      state.bankedUsages = state.bankedUsages || [];
+      state.bankedUsages.push({
+        id: "use-" + Date.now(),
+        date: nowLocalDateStr(),
+        minutes: addMins,
+        type: "topup_80h",
+        periodKey: pIdx,
+        note: t("defaultTopupNote")(fmtColon(addMins))
+      });
+      saveState(true);
+      showToast(t("toastTransferred")(fmtHM(addMins)));
+    }
+
+    function openBankUseModal() {
+      const panel = document.getElementById("bank-use-panel");
+      panel.style.display = "block";
+      const periods = computeBiweeklyPeriods();
+      const sel = document.getElementById("bank-period-select");
+      sel.innerHTML = "";
+      periods.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.pIdx;
+        opt.textContent = t("periodOption")(p.startDate, p.endDate, fmtColon(p.effectiveMins), fmtColon(p.targetMins), fmtColon(p.shortfallMins));
+        sel.appendChild(opt);
+      });
+      if (periods.length) {
+        const lastWithShortfall = [...periods].reverse().find(p => p.shortfallMins > 0) || periods[periods.length - 1];
+        sel.value = lastWithShortfall.pIdx;
+      }
+      updateBankUsePreset();
+    }
+
+    function closeBankUseModal() {
+      document.getElementById("bank-use-panel").style.display = "none";
+    }
+
+    function updateBankUsePreset() {
+      const target = document.getElementById("bank-use-target").value;
+      document.getElementById("bank-period-select-wrap").style.display = target === "topup_period" ? "block" : "none";
+      if (target === "topup_period") {
+        fillSelectedShortfall();
+      }
+    }
+
+    function onBankPeriodChange() {
+      fillSelectedShortfall();
+    }
+
+    function setBankUseHours(h) {
+      document.getElementById("bank-use-hours").value = h;
+    }
+
+    function fillSelectedShortfall() {
+      const pIdx = Number(document.getElementById("bank-period-select").value);
+      const periods = computeBiweeklyPeriods();
+      const found = periods.find(p => p.pIdx === pIdx);
+      const otMins = state.shifts.reduce((acc, s) => acc + Math.max(0, (Number(s.totalMinutes) || 0) - 480), 0);
+      const usedMins = (state.bankedUsages || []).reduce((acc, u) => acc + (Number(u.minutes) || 0), 0);
+      const balanceMins = Math.max(0, otMins - usedMins);
+      const needMins = found ? Math.min(found.shortfallMins, balanceMins) : 0;
+      document.getElementById("bank-use-hours").value = (needMins / 60).toFixed(2);
+    }
+
+    function applyBankUsage() {
+      const hoursVal = Number(document.getElementById("bank-use-hours").value);
+      if (!hoursVal || hoursVal <= 0) {
+        showToast(t("toastPositiveHours"));
+        return;
+      }
+      const mins = Math.round(hoursVal * 60);
+      const otMins = state.shifts.reduce((acc, s) => acc + Math.max(0, (Number(s.totalMinutes) || 0) - 480), 0);
+      const usedMins = (state.bankedUsages || []).reduce((acc, u) => acc + (Number(u.minutes) || 0), 0);
+      const balanceMins = Math.max(0, otMins - usedMins);
+      if (mins > balanceMins) {
+        showToast(t("toastNotEnoughBank"));
+        return;
+      }
+
+      const target = document.getElementById("bank-use-target").value;
+      const pIdx = target === "topup_period" ? Number(document.getElementById("bank-period-select").value) : null;
+      const defaultNote = target === "topup_period" ? t("defaultUseTopupNote") : t("defaultUseDayOffNote");
+      const note = document.getElementById("bank-use-note").value.trim() || defaultNote;
+
+      state.bankedUsages = state.bankedUsages || [];
+      state.bankedUsages.push({
+        id: "use-" + Date.now(),
+        date: nowLocalDateStr(),
+        minutes: mins,
+        type: target,
+        periodKey: pIdx,
+        note
+      });
+      document.getElementById("bank-use-note").value = "";
+      closeBankUseModal();
+      saveState(true);
+      showToast(t("toastUsedFromBank"));
+    }
+
+    function renderBankHistory() {
+      const list = state.bankedUsages || [];
+      const card = document.getElementById("bank-history-card");
+      const container = document.getElementById("bank-history-list");
+      if (!list.length) {
+        card.style.display = "none";
+        return;
+      }
+      card.style.display = "block";
+      container.innerHTML = list.map(u => `
+        <div class="shift-item">
+          <div>
+            <div style="font-weight:600;">${fmtHM(u.minutes)} • <span class="amber">${u.note || u.type}</span></div>
+            <div class="metric-sm">${t("dateLabel")}: ${u.date}</div>
+          </div>
+          <button class="btn btn-sm" onclick="removeBankUsage('${u.id}')">${t("cancelBtn")}</button>
+        </div>
+      `).join("");
+    }
+
+    function removeBankUsage(id) {
+      state.bankedUsages = (state.bankedUsages || []).filter(u => u.id !== id);
+      saveState(true);
+      showToast(t("toastUsageCancelled"));
+    }
+
+    function renderPeriodsList(periods, balanceMins) {
+      const container = document.getElementById("biweekly-periods-list");
+      container.innerHTML = [...periods].reverse().map(p => {
+        const canTopup = p.shortfallMins > 0 && balanceMins > 0;
+        const addMins = Math.min(p.shortfallMins, balanceMins);
+        return `
+          <div class="period-card">
+            <div class="between">
+              <div>
+                <b>${p.startDate} – ${p.endDate}</b>
+                ${p.hasCustom ? `<span class="badge badge-custom">${t("customBadge")}</span>` : ""}
+              </div>
+              <div class="row">
+                <span class="metric-sm">${p.shiftCount} ${t("shiftsWord")}</span>
+                <button type="button" class="btn btn-sm" onclick="openPeriodEditor(${p.pIdx})">${t("editPeriodBtn")}</button>
+              </div>
+            </div>
+            <div class="metric-sm" style="margin-top:4px;">
+              ${t("periodLine")(fmtColon(p.workedMins), fmtColon(p.toppedUpMins), fmtColon(p.effectiveMins), fmtColon(p.targetMins))}
+            </div>
+            ${canTopup ? `
+              <div style="margin-top:8px;">
+                <button class="btn btn-success btn-sm" onclick="quickTopUpPeriod(${p.pIdx}, ${addMins})">
+                  ${t("topupPeriodBtn")(fmtColon(addMins))}
+                </button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderShiftsList() {
+      const container = document.getElementById("shifts-list");
+      document.getElementById("shifts-count-label").textContent = state.shifts.length;
+      const ordered = [...state.shifts].reverse();
+      container.innerHTML = ordered.map(s => {
+        const net = Number(s.totalMinutes) || 0;
+        const ot = Math.max(0, net - 480);
+        const br = Number(s.breakMinutes) || 0;
+        return `
+          <div class="shift-item">
+            <div>
+              <div>
+                <b>${s.date}</b> <span class="metric-sm">(${s.startTime} – ${s.endTime})</span>
+                ${ot > 0 ? `<span class="badge badge-ot">+${fmtColon(ot)} OT</span>` : ""}
+                ${br > 0 ? `<span class="badge badge-br">Break ${br}m</span>` : ""}
+              </div>
+              <div class="metric-sm">${t("netTimeLabel")}: <b>${fmtHM(net)}</b>${s.note ? " • " + s.note : ""}</div>
+            </div>
+            <div class="row">
+              <button class="btn btn-sm" onclick="editShift('${s.id}')">${t("editBtn")}</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteShift('${s.id}')">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function syncJsonTextarea() {
+      document.getElementById("json-box").value = JSON.stringify(state, null, 2);
+    }
+
+    function downloadJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "alberta_shifts_backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(t("toastDownloaded"));
+    }
+
+    function copyJsonText() {
+      const txt = document.getElementById("json-box").value;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(t("toastCopied")));
+      } else {
+        document.getElementById("json-box").select();
+        document.execCommand("copy");
+        showToast(t("toastCopied"));
+      }
+    }
+
+    function importJsonText() {
+      try {
+        const parsed = JSON.parse(document.getElementById("json-box").value);
+        if (!Array.isArray(parsed.shifts)) {
+          showToast(t("toastNoShiftsArray"));
+          return;
+        }
+        state = {
+          version: parsed.version || 1,
+          province: "AB",
+          overtimeRule: "8/44",
+          bankedRatio: "1:1",
+          bankedRetentionMonths: 6,
+          shifts: parsed.shifts,
+          bankedUsages: Array.isArray(parsed.bankedUsages) ? parsed.bankedUsages : [],
+          activePunch: parsed.activePunch || null,
+          settings: parsed.settings || state.settings || { payPeriodDays: 14, targetBiweeklyHours: 80, payPeriodAnchor: "2026-09-27", periodOverrides: {} }
+        };
+        if (!state.settings.periodOverrides) state.settings.periodOverrides = {};
+        saveState(true);
+        renderPunchUI();
+        showToast(t("toastLoadedShifts")(state.shifts.length));
+      } catch (e) {
+        showToast(t("toastBadJson"));
+      }
+    }
+
+    function updateAnchor() {
+      const val = document.getElementById("cfg-anchor").value;
+      if (!val) return;
+      state.settings = state.settings || {};
+      state.settings.payPeriodAnchor = val;
+      saveState(true);
+      showToast(t("toastAnchorUpdated"));
+    }
+
+    function updateDefaultTarget() {
+      const val = Number(document.getElementById("cfg-target").value);
+      if (!val || val <= 0) return;
+      state.settings = state.settings || {};
+      state.settings.targetBiweeklyHours = val;
+      saveState(true);
+      showToast(t("toastSaved"));
+    }
+
+    function resetToInitial58() {
+      state = parseInitialData();
+      closePeriodEditor();
+      cancelShiftEdit();
+      saveState(true);
+      renderPunchUI();
+      showToast(t("toastReset58"));
+    }
+
+    applyStaticTranslations();
+    renderPunchUI();
+    recalcShiftPreview();
+    renderAll();
+    syncJsonTextarea();
+  </script>
+</body>
+</html>
